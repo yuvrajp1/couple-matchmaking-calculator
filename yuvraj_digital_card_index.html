@@ -1,0 +1,269 @@
+<!--
+YUVRAJ DIGITAL BUSINESS CARD — Single-file deployable project
+Theme: Vaporwave Pastels (consistent with YUVRAJ WHEEL)
+Author: Yuvraj
+
+FOLDER STRUCTURE (for GitHub repo)
+
+/ (repo root)
+  ├─ index.html        <-- this file (single-file app)
+  ├─ README.md         <-- optional (instructions)
+  └─ assets/           <-- optional (images, icons)
+
+FEATURES
+- Interactive center card with animated pop-out panels
+- Sections: About, Skills, Projects, Contact, Resume (download vCard + PDF stub)
+- Copy-to-clipboard for email/phone, social links
+- Quick actions: Hire Me (mailto), DM on Instagram, Download vCard
+- Theme: Vaporwave Pastels, mobile-first responsive, accessible
+- Ready to host on GitHub Pages or Vercel (static)
+
+DEPLOY STEPS (quick)
+1) Create repo and push index.html
+   - git init
+   - git add index.html
+   - git commit -m "Yuvraj Digital Card"
+   - git branch -M main
+   - git remote add origin <YOUR_REPO_URL>
+   - git push -u origin main
+
+2) Vercel: Import project -> Select repo -> Deploy (static)
+   GitHub Pages: Enable in repo settings -> set branch main and / (root)
+
+CUSTOMIZE
+- Replace @your_handle with your IG handle
+- Replace contact details in the CONTACT section
+- Replace Projects array in JS with real project links
+
+Enjoy — shout when you want custom copywriting for About/Projects or a downloadable resume PDF.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Yuvraj — Digital Card</title>
+  <meta name="description" content="Yuvraj — Interactive Digital Business Card. Public Speaker • Athlete • Creator." />
+  <style>
+    :root{
+      --bg: linear-gradient(180deg,#0b1020 0%, #081226 100%);
+      --card: rgba(255,255,255,0.03);
+      --glass: rgba(255,255,255,0.04);
+      --lav: #c6b8ff; --cyan: #8ef6e4; --sorbet: #ffd1a9; --soft: #d6b4ff;
+      --muted: rgba(255,255,255,0.65);
+      --accent: #07121a;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    html,body{height:100%;margin:0;background:var(--bg);color:#fff;-webkit-font-smoothing:antialiased}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:100%;max-width:980px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:18px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,0.6);display:grid;grid-template-columns:360px 1fr;gap:18px}
+    @media (max-width:880px){.card{grid-template-columns:1fr;padding:16px}.left{order:2}.right{order:1}}
+
+    /* Left column - Visual card */
+    .left{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px}
+    .avatar{width:200px;height:200px;border-radius:20px;background:linear-gradient(135deg,var(--lav),var(--cyan));display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--accent);font-size:36px;box-shadow:0 12px 30px rgba(0,0,0,0.45)}
+    .name{font-size:20px;font-weight:800}
+    .role{color:var(--muted);font-size:13px}
+    .badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .badge{padding:8px 10px;border-radius:999px;background:linear-gradient(90deg,var(--sorbet),var(--soft));color:var(--accent);font-weight:700;font-size:12px}
+
+    /* Right column - interactive panels */
+    .right{display:flex;flex-direction:column;gap:12px;padding:12px}
+    .panel{background:var(--card);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+    .panel h3{margin:0;font-size:16px}
+    .panel p{margin:0;color:var(--muted);font-size:14px}
+
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    @media (max-width:520px){.grid{grid-template-columns:1fr}}
+
+    .skill{background:linear-gradient(90deg,var(--lav),var(--cyan));padding:8px;border-radius:10px;color:var(--accent);font-weight:700;text-align:center}
+
+    .projects{display:flex;flex-direction:column;gap:8px}
+    .project{background:linear-gradient(90deg,var(--soft),var(--sorbet));padding:10px;border-radius:10px;color:var(--accent);display:flex;justify-content:space-between;align-items:center}
+    .project a{color:var(--accent);text-decoration:none;font-weight:700}
+
+    .actions{display:flex;gap:8px}
+    .action-btn{flex:1;padding:10px;border-radius:10px;border:none;font-weight:800;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--cyan),var(--lav));color:var(--accent)}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+    .contact-row{display:flex;gap:8px;align-items:center}
+    .contact-row button{padding:8px 10px;border-radius:8px;border:none;background:rgba(255,255,255,0.03);color:var(--muted);cursor:pointer}
+
+    .copy-hint{font-size:12px;color:var(--muted)}
+
+    .signature{font-size:13px;color:var(--muted);text-align:center}
+
+    /* small visual flourishes */
+    .sparkle{position:absolute;filter:blur(32px);opacity:0.5;pointer-events:none}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="region" aria-label="Yuvraj Digital Card">
+      <div class="left">
+        <div style="position:relative;width:220px">
+          <div class="avatar" id="avatar">YVJ</div>
+          <div class="sparkle" style="width:140px;height:140px;left:-20px;top:-20px;background:radial-gradient(circle at 20% 10%, rgba(198,184,255,0.5), transparent 8%), radial-gradient(circle at 70% 80%, rgba(142,246,228,0.35), transparent 12%);border-radius:20px;position:absolute"></div>
+        </div>
+        <div class="name">Yuvraj Patel</div>
+        <div class="role">Developer • Athlete • Creator</div>
+        <div class="badges">
+          <div class="badge">C# • Unity</div>
+          <div class="badge">Public Speaker</div>
+          <div class="badge">Game Dev</div>
+        </div>
+
+        <div style="width:100%">
+          <div class="panel" style="margin-top:8px">
+            <h3>Quick Actions</h3>
+            <div class="actions">
+              <button class="action-btn btn-primary" id="hireBtn">Hire Me</button>
+              <button class="action-btn btn-ghost" id="dmBtn">DM on IG</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="action-btn" id="vcardBtn" style="background:linear-gradient(90deg,var(--sorbet),var(--soft));font-weight:800">Download vCard</button>
+              <button class="action-btn" id="copyLinkBtn" style="background:linear-gradient(90deg,var(--lav),var(--cyan));font-weight:800">Copy Profile Link</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="right">
+        <div class="panel">
+          <h3>About</h3>
+          <p id="aboutText">Hey — I'm Yuvraj. I code games and web apps, build PC rigs, and compete in athletics. I love clean UI and building projects that actually matter.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Skills</h3>
+          <div class="grid">
+            <div class="skill">C#</div>
+            <div class="skill">Unity</div>
+            <div class="skill">Python</div>
+            <div class="skill">AI</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Projects</h3>
+          <div class="projects" id="projectList">
+            <!-- No projects yet -->
+          </div><a href="#" data-url="#">Open</a></div>
+            <div class="project"><div>Yuvraj Wheel</div><a href="#" data-url="#">Open</a></div>
+            <div class="project"><div>3D Subway Runner</div><a href="#" data-url="#">Open</a></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Contact</h3>
+          <div class="contact-row">
+            <div style="flex:1">
+              <div style="font-weight:700">Email</div>
+              <div class="copy-hint">yuvrajpatel.fr@gmail.com</div>
+            </div>
+            <div><button id="copyEmail">Copy</button></div>
+          </div>
+
+          <div class="contact-row">
+            <div style="flex:1">
+              <div style="font-weight:700">Phone</div>
+              <div class="copy-hint">+91 9XXXXXXXXX</div>
+            </div>
+            <div><button id="copyPhone">Copy</button></div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="action-btn btn-primary" id="resumeBtn">Download Resume</button>
+            <button class="action-btn btn-ghost" id="shareBtn">Share</button>
+          </div>
+        </div>
+
+        <div class="panel signature">
+          <div>Built by <strong>Yuvraj.EXE</strong> • Want a custom change? Hit DM.</div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+<script>
+(() => {
+  // Basic interactivity and small utility functions
+  const profileUrl = window.location.href; // can be changed to your hosted url
+  const email = 'yuvrajpatel.fr@gmail.com';
+  const phone = '+91 9XXXXXXXXX';
+  const ig = 'https://instagram.com/voiceinveins';
+
+  document.getElementById('copyEmail').addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(email); alert('Email copied!'); }
+    catch(e){ prompt('Copy email', email); }
+  });
+
+  document.getElementById('copyPhone').addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(phone); alert('Phone copied!'); }
+    catch(e){ prompt('Copy phone', phone); }
+  });
+
+  document.getElementById('copyLinkBtn').addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(profileUrl); alert('Profile link copied! Paste it in your bio/stories.'); }
+    catch(e){ prompt('Copy link', profileUrl); }
+  });
+
+  document.getElementById('hireBtn').addEventListener('click', ()=>{
+    window.location.href = `mailto:${email}?subject=Opportunity%20from%20profile`;
+  });
+
+  document.getElementById('dmBtn').addEventListener('click', ()=>{
+    window.open(ig, '_blank');
+  });
+
+  document.getElementById('shareBtn').addEventListener('click', async ()=>{
+    const text = `Check out Yuvraj's digital card — ${profileUrl}`;
+    if(navigator.share){
+      try{ await navigator.share({title:'Yuvraj — Profile', text, url: profileUrl}); }
+      catch(e){ }
+    } else {
+      try{ await navigator.clipboard.writeText(text); alert('Share text copied to clipboard'); }
+      catch(e){ prompt('Share', text); }
+    }
+  });
+
+  // Projects open handler (replace with real links)
+  Array.from(document.querySelectorAll('.project a')).forEach(a => {
+    a.addEventListener('click', (e)=>{ e.preventDefault(); const url = a.dataset.url || profileUrl; window.open(url,'_blank'); });
+  });
+
+  // vCard generation and download
+  document.getElementById('vcardBtn').addEventListener('click', ()=>{
+    const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:Yuvraj Patel\nTEL;TYPE=CELL:${phone}\nEMAIL:${email}\nURL:${profileUrl}\nEND:VCARD`;
+    const blob = new Blob([vcard], {type:'text/vcard'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'Yuvraj.vcf'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+
+  // Minimal resume download (text placeholder)
+  document.getElementById('resumeBtn').addEventListener('click', ()=>{
+    const txt = `Yuvraj Patel - Resume\n\nSkills:\n- C# / Unity\n- JavaScript / React\n\nProjects:\n- Couple Matchmaking\n- Yuvraj Wheel\n- 3D Subway Runner\n`;
+    const blob = new Blob([txt], {type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'Yuvraj_Resume.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+
+  // small interaction: clicking avatar toggles theme (vaporwave -> minimal)
+  const avatar = document.getElementById('avatar');
+  let altTheme = false;
+  avatar.addEventListener('click', ()=>{
+    altTheme = !altTheme;
+    if(altTheme){ document.documentElement.style.setProperty('--lav','#ffd1a9'); document.documentElement.style.setProperty('--cyan','#d6b4ff'); }
+    else { document.documentElement.style.setProperty('--lav','#c6b8ff'); document.documentElement.style.setProperty('--cyan','#8ef6e4'); }
+  });
+
+})();
+</script>
+</body>
+</html>
